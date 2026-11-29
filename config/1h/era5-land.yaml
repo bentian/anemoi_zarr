@@ -10,7 +10,6 @@ grid:
   reference: 0
   lat: [5, 40]
   lon: [100, 140]
-
   method: linear # default regrid method: linear | nearest
 
 sources:

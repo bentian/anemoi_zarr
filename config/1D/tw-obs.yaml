@@ -1,0 +1,25 @@
+# Time period (inclusive). YYYYMM or YYYYMMDD.
+# "201512" as the end means up to and including 2015-12-31.
+period: ["200101", "200103"]
+
+# Time step of the output dataset. Must be a fixed step (e.g. 1D, 6h, 24h).
+frequency: 1D
+
+# Target grid that every variable gets interpolated onto.
+grid:
+  reference: 0
+  lat: [5, 40]
+  lon: [100, 140]
+  method: linear # default regrid method: linear | nearest
+
+sources:
+  - path: /lfs/archive/TCCIP_data/grid/day/0.05deg/tavg/v1/
+    pattern: "tavg.*.nc" # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
+    variables:
+      - temp
+    rename: { "temp": "tavg" }
+
+# Optional metadata copied into the zarr attributes
+description: "Anemoi Zarr for HeatSense"
+licence: "unknown"
+attribution: "TCCIP"
