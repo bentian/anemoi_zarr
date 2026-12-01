@@ -81,6 +81,7 @@ def build(cfg: dict, read_source_fn: ReadSourceFn, read_grid_fn: ReadGridFn | No
     target = make_target(cfg, read_grid_fn=read_grid_fn)
     entries = output_variables(cfg)
 
+    print()
     LOG.info("period [%s -> %s], %d dates, step [%s]",
              target.dates[0], target.dates[-1], target.ntime, target.step)
     LOG.info("grid [%d x %d]  lat [%.4f..%.4f]  lon [%.4f..%.4f]", *target.field_shape,
