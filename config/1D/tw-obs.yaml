@@ -1,6 +1,6 @@
 # Time period (inclusive). YYYYMM or YYYYMMDD.
 # "201512" as the end means up to and including 2015-12-31.
-period: ["201601", "201601"]
+period: ["201601", "201612"]
 
 # Time step of the output dataset. Must be a fixed step (e.g. 1D, 6h, 24h).
 frequency: 1D
@@ -23,8 +23,8 @@ grid:
   method: linear # default regrid method: linear | nearest
 
 sources:
-  - path: /lfs/archive/TCCIP_data/grid/day/0.05deg/tavg/v1/
-    # path: ../data/
+  - # path: /lfs/archive/TCCIP_data/grid/day/0.05deg/tavg/v1/
+    path: ../data/
     pattern: "tavg.201[6-8]*.nc"
     variables:
       - temp
