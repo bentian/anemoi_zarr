@@ -8,6 +8,7 @@ import pandas as pd
 
 from .config import parse_period
 from .grid import build_target_grid
+from .timeutils import exclude_leap_days
 
 
 @dataclass(frozen=True)
@@ -46,5 +47,6 @@ def make_target(cfg: dict) -> Target:
     """Build the output time axis and grid from the config."""
     start, end = parse_period(cfg["period"])
     step = pd.to_timedelta(cfg["frequency"])
+    dates = exclude_leap_days(pd.date_range(start, end, freq=step))
     lat, lon = build_target_grid(cfg)
-    return Target(pd.date_range(start, end, freq=step), step, lat, lon)
+    return Target(dates, step, lat, lon)

@@ -23,11 +23,22 @@ grid:
   method: linear # default regrid method: linear | nearest
 
 sources:
-  - path: /lfs/archive/Reanalysis/ERA5/
-    # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
-    pattern:
-      - "SFC/day/t2m/201[6-8]/ERA5_*.nc"
-      - "PRS/day/[qtuvz]/201[6-8]/ERA5_*.nc"
+  ###
+  # SFC
+  ###
+  - path: /lfs/archive/Reanalysis/ERA5/SFC/day/
+    # path: ../data/
+    pattern: "t2m/201[6-8]/ERA5_*.nc" # "ERA5_SFC_t2m_*.nc"
+    variables:
+      - t2m
+    time_method: mean
+
+  ###
+  # PRS
+  ###
+  - path: /lfs/archive/Reanalysis/ERA5/PRS/day/
+    # path: ../data/
+    pattern: "[qtuvz]/201[6-8]/ERA5_*.nc" # "ERA5_PRS_[qtuvz]_*.nc"
     variables:
       z: [500]
       v: [850]

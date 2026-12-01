@@ -24,7 +24,7 @@ grid:
 
 sources:
   - path: /lfs/home/killumy/SYLIN_DATABASE/SMAP_9km_sm/Data_Taiwan-2023/Daily_365/sm_profile
-    # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
+    # path: ../data/
     pattern: "SMAP_daily_201[6-8]*.nc"
     variables:
       - sm_profile
@@ -33,4 +33,4 @@ sources:
 # Optional metadata copied into the zarr attributes
 description: "Anemoi Zarr for HeatSense"
 licence: "unknown"
-attribution: "TCCIP, ECMWF"
+attribution: "TCCIP"

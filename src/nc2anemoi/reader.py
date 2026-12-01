@@ -16,7 +16,7 @@ LOG = logging.getLogger(__name__)
 
 LAT_NAMES = ("lat", "latitude", "y", "nav_lat")
 LON_NAMES = ("lon", "longitude", "x", "nav_lon")
-TIME_NAMES = ("time", "valid_time", "t")
+TIME_NAMES = ("time", "valid_time", "t", "Day")
 KEPT_ATTRS = ("units", "long_name", "standard_name")
 
 
@@ -105,11 +105,17 @@ def _read_file(path: str, src: dict, t0: pd.Timestamp,
                    if v in ds.data_vars]
         if not present:
             return []
+
         tname = find_name(ds, TIME_NAMES, "time", path)
         times = decode_time(ds[tname], path)
-        idx = np.where((times >= t0) & (times <= t1))[0]
+        # idx = np.where((times >= t0) & (times <= t1))[0]
+        idx = np.flatnonzero(
+            (times >= t0) & (times <= t1) &
+            ~((times.month == 2) & (times.day == 29))
+        )
         if idx.size == 0:
             return []
+
         names = {tname: "time",
                  find_name(ds, LAT_NAMES, "latitude", path): "lat",
                  find_name(ds, LON_NAMES, "longitude", path): "lon"}

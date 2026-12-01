@@ -24,7 +24,7 @@ grid:
 
 sources:
   - path: /lfs/archive/TCCIP_data/grid/day/0.05deg/tavg/v1/
-    # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
+    # path: ../data/
     pattern: "tavg.201[6-8]*.nc"
     variables:
       - temp
@@ -33,4 +33,4 @@ sources:
 # Optional metadata copied into the zarr attributes
 description: "Anemoi Zarr for HeatSense"
 licence: "unknown"
-attribution: "TCCIP, ECMWF"
+attribution: "TCCIP"

@@ -24,13 +24,21 @@ grid:
 
 sources:
   ###
-  # ERA5
+  # ERA5 SFC
   ###
-  - path: /lfs/archive/Reanalysis/ERA5/
+  - path: /lfs/archive/Reanalysis/ERA5/SFC/day/
     # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
-    pattern:
-      - "SFC/day/t2m/201[6-8]/ERA5_*.nc"
-      - "PRS/day/[qtuvz]/201[6-8]/ERA5_*.nc"
+    pattern: "t2m/201[6-8]/ERA5_*.nc"
+    variables:
+      - t2m
+    time_method: mean
+
+  ###
+  # ERA5 PRS
+  ###
+  - path: /lfs/archive/Reanalysis/ERA5/PRS/day/
+    # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
+    pattern: "[qtuvz]/201[6-8]/ERA5_*.nc"
     variables:
       z: [500]
       v: [850]
@@ -39,6 +47,16 @@ sources:
       q: [850]
     level_coord: level
     time_method: mean
+
+  ###
+  # SMAP
+  ###
+  - path: /lfs/home/killumy/SYLIN_DATABASE/SMAP_9km_sm/Data_Taiwan-2023/Daily_365/sm_profile
+    # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
+    pattern: "SMAP_daily_201[6-8]*.nc"
+    variables:
+      - sm_profile
+    rename: { "sm_profile": "smap" }
 
   ###
   # Taiwan observation grid data
