@@ -12,24 +12,20 @@ from .target import Target
 
 LOG = logging.getLogger(__name__)
 
-ZARR3 = int(zarr.__version__.split(".", maxsplit=1)[0]) >= 3
 STAT_NAMES = ("mean", "stdev", "minimum", "maximum", "sums", "squares", "count", "has_nans")
 
 
 def open_output(path: str):
-    """Open a new Zarr (format 2, as read by anemoi-datasets) group for writing."""
-    if ZARR3:
-        return zarr.open_group(path, mode="w")
-    return zarr.open_group(path, mode="w")
+    """Open a new Zarr v3 group for writing."""
+    return zarr.open_group(path, mode="w", zarr_format=3)
 
 
 def new_array(root, name: str, data=None, **kwargs):
-    """Create an array (zarr 2 and 3 compatible), optionally filled with ``data``."""
+    """Create a Zarr v3 array, optionally filled with ``data``."""
     if data is not None:
         kwargs.setdefault("chunks", data.shape)
         kwargs.update(shape=data.shape, dtype=data.dtype)
-    create = root.create_array if hasattr(root, "create_array") else root.create_dataset
-    arr = create(name, **kwargs)
+    arr = root.create_array(name, **kwargs)
     if data is not None:
         arr[...] = data
     return arr

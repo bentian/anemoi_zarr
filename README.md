@@ -48,7 +48,7 @@ conda env create -f env/anemoi.yml
 conda activate anemoi
 ```
 
-Minimal requirements if you prefer pip: `numpy pandas xarray netCDF4 scipy zarr<3 pyyaml`
+Minimal requirements if you prefer pip: `numpy pandas xarray netCDF4 scipy "zarr>=3" pyyaml`
 (`anemoi-datasets` is optional and only used to verify the result).
 
 ## Usage
