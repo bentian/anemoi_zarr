@@ -1,7 +1,6 @@
 """Reading variables from folders of NetCDF files."""
 from __future__ import annotations
 
-import glob
 import logging
 import os
 
@@ -9,8 +8,8 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from .timeutils import decode_time
-from .config import variable_specs
+from anemoi_common.config import list_files, variable_specs
+from anemoi_common.timeutils import decode_time
 
 LOG = logging.getLogger(__name__)
 
@@ -26,25 +25,6 @@ def find_name(ds: xr.Dataset, candidates, what: str, filename: str) -> str:
         if name in ds.dims or name in ds.variables:
             return name
     raise KeyError(f"no {what} coordinate ({'/'.join(candidates)}) in {filename}")
-
-def list_files(src: dict) -> list[str]:
-    """List NetCDF files matching one or more glob patterns."""
-    patterns = src.get("pattern", "*.nc")
-    if isinstance(patterns, str):
-        patterns = [patterns]
-
-    files = sorted({
-        f
-        for pattern in patterns
-        for f in glob.glob(
-            os.path.join(src["path"], pattern),
-            recursive=True,
-        )
-    })
-    if not files:
-        raise FileNotFoundError(f"No files found: {src['path']}, patterns={patterns}")
-
-    return files
 
 
 def standardise(da: xr.DataArray, names: dict, varname: str, filename: str) -> xr.DataArray:
@@ -92,13 +72,15 @@ def select_level(ds: xr.Dataset, da: xr.DataArray, coord: str,
         raise ValueError(f"{filename}: unsupported pressure units {units!r}")
     idx = np.flatnonzero(np.isclose(values, level, rtol=0, atol=1e-4))
     if idx.size != 1:
-        raise ValueError(f"{filename}: {da.name} requires exactly one {level} hPa level; found {idx.size}")
+        raise ValueError(
+            f"{filename}: {da.name} requires exactly one {level} hPa level; found {idx.size}"
+        )
     return da.isel({pressure.dims[0]: int(idx[0])}, drop=True)
 
 
 def _read_file(path: str, src: dict, t0: pd.Timestamp,
                t1: pd.Timestamp) -> list[tuple[str, xr.DataArray, dict]]:
-    """Read the requested variables of one file within [t0, t1]."""
+    """Read the requested variables of one NetCDF file within [t0, t1]."""
     # decode_times=False still applies _FillValue / missing_value masking
     with xr.open_dataset(path, decode_times=False) as ds:
         present = [(v, level, key) for v, level, key in variable_specs(src)
@@ -108,7 +90,6 @@ def _read_file(path: str, src: dict, t0: pd.Timestamp,
 
         tname = find_name(ds, TIME_NAMES, "time", path)
         times = decode_time(ds[tname], path)
-        # idx = np.where((times >= t0) & (times <= t1))[0]
         idx = np.flatnonzero(
             (times >= t0) & (times <= t1) &
             ~((times.month == 2) & (times.day == 29))

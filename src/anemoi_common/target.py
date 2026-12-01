@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from .config import parse_period
-from .grid import build_target_grid
+from .grid import ReadGridFn, build_target_grid
 from .timeutils import exclude_leap_days
 
 
@@ -43,10 +43,10 @@ class Target:
         return float(np.round(np.median(np.abs(np.diff(self.lat))), 6))
 
 
-def make_target(cfg: dict) -> Target:
+def make_target(cfg: dict, read_grid_fn: ReadGridFn | None = None) -> Target:
     """Build the output time axis and grid from the config."""
     start, end = parse_period(cfg["period"])
     step = pd.to_timedelta(cfg["frequency"])
     dates = exclude_leap_days(pd.date_range(start, end, freq=step))
-    lat, lon = build_target_grid(cfg)
+    lat, lon = build_target_grid(cfg, read_grid_fn=read_grid_fn)
     return Target(dates, step, lat, lon)

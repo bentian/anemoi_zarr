@@ -1,6 +1,8 @@
 """Configuration loading, validation and period / frequency parsing."""
 from __future__ import annotations
 
+import glob
+import os
 import re
 from typing import NamedTuple
 
@@ -72,6 +74,7 @@ def _validate_source(i: int, src: dict, default_regrid: str) -> None:
 
     # Others
     src.setdefault("rename", {})
+    src.setdefault("time_coord", None)
     src.setdefault("time_method", "auto")
     src.setdefault("regrid_method", default_regrid)
     if src["time_method"] not in TIME_METHODS:
@@ -79,7 +82,7 @@ def _validate_source(i: int, src: dict, default_regrid: str) -> None:
 
 
 def variable_specs(src: dict):
-    """Return (NetCDF name, pressure in hPa or None, internal key)."""
+    """Return (source name, pressure in hPa or None, internal key)."""
     variables = src["variables"]
     if isinstance(variables, str):
         variables = [variables]
@@ -150,3 +153,19 @@ def anemoi_frequency(step: pd.Timedelta) -> str:
         raise ValueError(f"frequency {step} must be a whole number of hours")
     hours = int(hours)
     return f"{hours // 24}d" if hours % 24 == 0 else f"{hours}h"
+
+
+def list_files(src: dict, default_pattern: str = "*.nc") -> list[str]:
+    """List source files matching one or more glob patterns."""
+    patterns = src.get("pattern", default_pattern)
+    if isinstance(patterns, str):
+        patterns = [patterns]
+
+    files = sorted({
+        f
+        for pattern in patterns
+        for f in glob.glob(os.path.join(src["path"], pattern), recursive=True)
+    })
+    if not files:
+        raise FileNotFoundError(f"No files found: {src['path']}, patterns={patterns}")
+    return files

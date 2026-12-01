@@ -111,7 +111,8 @@ def write_statistics(root, stats: dict[str, np.ndarray]) -> None:
         new_array(root, name, data=stats[name])
 
 
-def write_attributes(root, cfg: dict, target: Target, metadata: dict, stats: dict) -> None:
+def write_attributes(root, cfg: dict, target: Target, metadata: dict, stats: dict,
+                     created_by: str = "nc2anemoi") -> None:
     """Write the anemoi attributes; ``metadata`` is ordered like the variables."""
     names = list(metadata)
     start, end = target.dates[0].isoformat(), target.dates[-1].isoformat()
@@ -135,7 +136,7 @@ def write_attributes(root, cfg: dict, target: Target, metadata: dict, stats: dic
         "statistics_start_date": start,
         "statistics_end_date": end,
         "recipe": cfg,
-        "created_by": "nc2anemoi",
+        "created_by": created_by,
         "latest_write_timestamp": dt.datetime.now(dt.timezone.utc).isoformat(),
     })
 

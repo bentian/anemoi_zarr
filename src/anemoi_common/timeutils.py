@@ -22,6 +22,7 @@ def exclude_leap_days(dates: pd.DatetimeIndex) -> pd.DatetimeIndex:
     """Remove February 29 from a datetime index."""
     return dates[~((dates.month == 2) & (dates.day == 29))]
 
+
 def year_from_filename(filename: str) -> int | None:
     """Return the first plausible 4-digit year in the file name."""
     for year in re.findall(r"(?<!\d)(\d{4})(?!\d)", os.path.basename(filename)):

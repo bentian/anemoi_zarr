@@ -1,10 +1,12 @@
 """Target grid definition and spatial regridding."""
 from __future__ import annotations
 
+from typing import Callable
+
 import numpy as np
 import xarray as xr
 
-from .reader import read_grid
+ReadGridFn = Callable[[dict], tuple[np.ndarray, np.ndarray]]
 
 
 def _axis(spec) -> np.ndarray:
@@ -39,7 +41,7 @@ def _crop(native: np.ndarray, bounds, name: str) -> np.ndarray:
     return sub
 
 
-def build_target_grid(cfg: dict) -> tuple[np.ndarray, np.ndarray]:
+def build_target_grid(cfg: dict, read_grid_fn: ReadGridFn | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Target lat/lon.
 
     ``grid.lat`` / ``grid.lon`` may each be:
@@ -54,14 +56,18 @@ def build_target_grid(cfg: dict) -> tuple[np.ndarray, np.ndarray]:
     if any(spec is None for spec in specs.values()):
         if any(spec is not None for spec in specs.values()):
             raise ValueError("grid: set both 'lat' and 'lon', or neither")
-        return read_grid(cfg["sources"][ref])
+        if read_grid_fn is None:
+            raise ValueError("grid: explicit 'lat' and 'lon' required when no reference reader is provided")
+        return read_grid_fn(cfg["sources"][ref])
 
     native = None
     axes = []
     for name, spec in specs.items():
         if len(spec) == 2:
+            if read_grid_fn is None:
+                raise ValueError("grid: reference grid reader required to crop 2-element bounds")
             if native is None:
-                native = dict(zip(("lat", "lon"), read_grid(cfg["sources"][ref])))
+                native = dict(zip(("lat", "lon"), read_grid_fn(cfg["sources"][ref])))
             axes.append(_crop(native[name], spec, name))
         else:
             axes.append(np.sort(_axis(spec)))
@@ -86,7 +92,9 @@ def same_grid(da: xr.DataArray, tlat: np.ndarray, tlon: np.ndarray) -> bool:
 
 
 def regrid(da: xr.DataArray, tlat: np.ndarray, tlon: np.ndarray, method: str) -> xr.DataArray:
-    """Interpolate ``da`` onto the target grid; points outside its domain become NaN."""
+    """Interpolate ``da`` onto the target grid; scalar (time,) arrays are broadcast."""
+    if "lat" not in da.dims and "lon" not in da.dims:
+        return da.expand_dims(lat=tlat, lon=tlon).transpose("time", "lat", "lon").astype("float32")
     da = _match_lon_convention(da, tlon)
     if same_grid(da, tlat, tlon):
         return da.assign_coords(lat=tlat, lon=tlon)

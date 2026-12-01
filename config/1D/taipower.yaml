@@ -1,0 +1,23 @@
+# Time period (inclusive). YYYYMM or YYYYMMDD.
+period: ["201101", "202512"]
+
+# Time step of the output dataset. Must be a fixed step (e.g. 1D, 6h, 24h).
+frequency: 1D
+
+# Target grid: single point representing Taiwan (scalar CSV series).
+grid:
+  lat: [23.5]
+  lon: [121.0]
+
+sources:
+  - path: ../data/
+    pattern: "taipower_operating_reserve.csv"
+    time_coord: "日期"
+    variables:
+      - "備轉容量(MW)"
+    rename: { "備轉容量(MW)": "power" }
+
+# Optional metadata copied into the zarr attributes
+description: "Anemoi Zarr for HeatSense"
+licence: "unknown"
+attribution: "Taipower"
