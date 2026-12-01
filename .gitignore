@@ -1,4 +1,5 @@
 data/
+archive/
 __pycache__/
 
 *.zarr
