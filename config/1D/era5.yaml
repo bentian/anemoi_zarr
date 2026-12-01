@@ -1,9 +1,9 @@
 # Time period (inclusive). YYYYMM or YYYYMMDD.
 # "201512" as the end means up to and including 2015-12-31.
-period: ["200101", "200101"]
+period: ["201601", "201601"]
 
 # Time step of the output dataset. Must be a fixed step (e.g. 1D, 6h, 24h).
-frequency: 1h
+frequency: 1D
 
 # Target grid that every variable gets interpolated onto.
 grid:
@@ -23,20 +23,11 @@ grid:
   method: linear # default regrid method: linear | nearest
 
 sources:
-  ###
-  # ERA5 (PRS)
-  ###
-  - path: ../data/
-    pattern: # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
-      ### 2001 - 2003
-      "ERA5_*.nc"
-      ### 2001 - 2010
-      #  - "[qtuvz]/200[1-9]/ERA5_*.nc"
-      #  - "[qtuvz]/2010/ERA5_*.nc"
-      ### 1980 - 2024
-      #  - "[qtuvz]/19[89][0-9]/ERA5_*.nc"
-      #  - "[qtuvz]/20[01][0-9]/ERA5_*.nc"
-      #  - "[qtuvz]/202[0-4]/ERA5_*.nc"
+  - path: /lfs/archive/Reanalysis/ERA5/
+    # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
+    pattern:
+      - "SFC/day/t2m/201[6-8]/ERA5_*.nc"
+      - "PRS/day/[qtuvz]/201[6-8]/ERA5_*.nc"
     variables:
       z: [500]
       v: [850]
@@ -46,26 +37,7 @@ sources:
     level_coord: level
     time_method: mean
 
-  ###
-  # ERA5-Land
-  ###
-  - path: ../data/
-    pattern: "ERA5-Land_*.nc" # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
-    variables:
-      - swvl1
-      - swvl2
-      - swvl3
-
-  ###
-  # Taiwan observation grid data
-  ###
-  - path: ../data/
-    pattern: "tavg.*.nc" # glob pattern inside `path` (default "*.nc", "**/*.nc" = recursive)
-    variables:
-      - temp
-    rename: { "temp": "tavg" }
-
 # Optional metadata copied into the zarr attributes
 description: "Anemoi Zarr for HeatSense"
 licence: "unknown"
-attribution: "TCCIP, ECMWF"
+attribution: "ECMWF"
